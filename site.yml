@@ -1,0 +1,17 @@
+- name: Deploy RKE2
+  hosts: k8s_cluster
+  become: true
+
+  pre_tasks:
+    - name: Disable swap now
+      command: swapoff -a
+      when: ansible_swaptotal_mb | int > 0
+
+    - name: Comment out swap in fstab
+      replace:
+        path: /etc/fstab
+        regexp: '^\s*([^#]\S*\s+\S+\s+swap\s+\S+.*)$'
+        replace: '# \1'
+
+  roles:
+    - role: lablabs.rke2
